@@ -20,7 +20,7 @@ body,h1,p{margin:0}
 @keyframes twinkle{from{opacity:.42}to{opacity:1}}
 .wrap,.guide{width:min(88%,1200px);margin:auto}
 .wrap{min-height:clamp(490px,72svh,830px);display:flex;flex-direction:column;padding:clamp(24px,5vh,58px) 0}
-header{justify-content:space-between}
+header{justify-content:flex-end}
 .jump{font-weight:600;font-size:15px;padding:10px 0}
 .jump:hover{color:#ffbd4d}
 .guide{padding:36px 0 80px;display:grid;grid-template-columns:1fr 3fr;gap:6%}
@@ -46,8 +46,7 @@ li:before{content:counter(step,decimal-leading-zero);font-size:26px;font-weight:
 .address button{font-family:inherit;font-size:15px;font-weight:600;background:#ffbd4d;color:#21132b;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
 .address button:hover{background:#ffce76}
 @media(max-width:900px){.phone-art{display:none}}
-header,.brand,.actions,.action{display:flex;align-items:center}
-.brand{font-weight:750;font-size:15px;letter-spacing:.22em;gap:12px}
+header,.actions,.action{display:flex;align-items:center}
 svg{display:block}
 a{font:inherit;color:inherit;border:none;cursor:pointer;text-decoration:none;transition:transform .2s,background-color .2s,border-color .2s}
 .hero{margin:auto 0;padding:76px 0 110px}
@@ -84,7 +83,6 @@ p{font-size:16px;margin:12px 0 24px}
 .shade{background:linear-gradient(transparent 26%,#100d2077 36%,#100d20 63%)}
 .actions{gap:9px}
 .action{flex:1;padding:0 4px;font-size:clamp(13px,3.7vw,16px);gap:6px;height:50px}
-.brand{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -107,7 +105,7 @@ p{font-size:16px;margin:12px 0 24px}
 <g id="forest"></g>
 </svg><div class="shade"></div></div>
 <div class="wrap">
-<header><div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="16" cy="16" r="13"/><path d="M3 16H29M5 21H27M9 26H23"/></svg>SIGNAL LAB</div>
+<header>
 <a class="jump" href="#join">How to join ↓</a></header>
 <section class="hero">
 <h1>Movie night.</h1>
