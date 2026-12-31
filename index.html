@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#110e23">
+<title>Signal Lab · After Hours</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px "Segoe UI",Arial,sans-serif;background:#100d20;color:white}
+body,h1,p{margin:0}
+body{position:relative;isolation:isolate}
+.scene{position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(#171236,#483184 24%,#9e5bca 43%,#fc998b 62%,#100d20 80%)}
+.scene svg,.shade,.stars{position:absolute;width:100%;height:100%;inset:0}
+.stars{height:52%;animation:twinkle 8s ease-in-out alternate infinite}
+.star{position:absolute;border-radius:50%;background:#fff6ed}
+.sun{position:absolute;top:39%;left:69%;width:min(22vw,38vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#fff0bd,#ffbe80);box-shadow:0 0 100px #ff997d80}
+.shade{background:linear-gradient(90deg,#0c091fd9,transparent 67%),linear-gradient(transparent 68%,#100d20 96%)}
+.beacon{animation:twinkle 1.8s ease-in-out alternate infinite}
+@keyframes twinkle{from{opacity:.42}to{opacity:1}}
+main{width:min(88%,1280px);min-height:100vh;min-height:100svh;margin:auto;display:flex;flex-direction:column;padding:clamp(24px,5vh,58px) 0 clamp(36px,9vh,108px)}
+header,.brand,.actions,.action,.tile,.row{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+.brand{font-weight:750;font-size:15px;letter-spacing:.22em;gap:12px}
+svg{display:block}
+button,a{font:inherit;color:inherit;border:none;cursor:pointer;text-decoration:none;transition:transform .2s,background-color .2s,border-color .2s}
+button{background:transparent;padding:0}
+.icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#19132d70;border:1px solid #ffffff38}
+.hero{margin:auto 0;padding:76px 0 110px}
+h1{font-size:clamp(66px,7.5vw,116px);line-height:1.03;letter-spacing:-.065em;font-weight:750}
+p{font-size:clamp(18px,1.55vw,23px);line-height:1.5;color:#ece5f6;margin:20px 0 32px}
+.actions{gap:14px}
+.action{justify-content:center;font-weight:650;gap:13px;padding:0 26px;height:56px;border-radius:10px;background:#201732cf;border:1px solid #b6a1ce99;font-size:17px}
+.primary{background:#ffbd4d;color:#21132b;border:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tile{border-radius:14px;background:#27203be6;border:1px solid #564969;gap:16px;padding:0 clamp(16px,1.7vw,32px);height:clamp(82px,10vh,108px);font-size:18px;font-weight:600}
+.tile svg:last-child{margin-left:auto;color:#baadce}
+:is(.tile,.action,.icon):hover{transform:translateY(-3px);background-color:#3a3054;border-color:#bd9fef}
+.primary:hover{background:#ffce76}
+:focus-visible{outline:3px solid #ffe4a5;outline-offset:4px}
+dialog{width:min(440px,92%);border:1px solid #665781;border-radius:18px;background:#211a32;color:white;padding:24px;max-height:90svh}
+dialog::backdrop{background:#090615bb;backdrop-filter:blur(6px)}
+h2{margin:0;letter-spacing:-.03em}
+dialog p{font-size:15px;margin:12px 0}
+label{display:block;margin-bottom:12px;font-size:14px}
+input{width:100%;font:inherit;background:#110d1d;border:1px solid #604e76;border-radius:6px;padding:10px;margin-top:5px;color:white}
+dialog .action{height:44px;font-size:15px}
+@media(max-width:900px){
+nav{grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{height:70px}
+.sun{left:70%;top:34%}
+}
+@media(max-width:670px){
+main{width:90%;padding:20px 0 30px}
+.hero{padding:clamp(165px,30svh,300px) 0 46px}
+h1{font-size:12.8vw}
+p{font-size:16px;margin:12px 0 24px}
+.scene{background:linear-gradient(#201942,#8753c8 22%,#ff9983 39%,#100d20 57%)}
+.scene svg{height:65%;width:155%;left:-50%}
+.sun{top:22%;width:31vw;left:58%}
+.shade{background:linear-gradient(transparent 26%,#100d2077 36%,#100d20 63%)}
+.actions{gap:9px}
+.action{flex:1;padding:0 4px;font-size:clamp(13px,3.7vw,16px);gap:6px;height:50px}
+.tile{padding:0 12px;font-size:15px;gap:9px;height:64px}
+.tile svg:first-child{width:21px}
+.tile svg:last-child{width:14px}
+.brand{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+<div class="stars"></div><div class="sun"></div>
+<svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+<path id="pine" d="M0 0L-6 18 -3 17 -10 30 -5 28 -14 43 -9 41 -18 57 -2 53 -2 64 2 64 2 53 18 57 9 41 14 43 5 28 10 30 3 17 6 18Z"/>
+</defs>
+<g id="hills"></g>
+<g fill="#130f26" transform="translate(1210 275)">
+<path d="M-15 326L-3 81 -1 0H1L3 81 15 326Z M-22 81H22L7 92H-7Z M-17 63H17L5 70H-5Z"/>
+<path d="M-19 81V75H19V81M-13 63V58H13V63" fill="none" stroke="#130f26" stroke-width="2"/>
+<g class="beacon" fill="#ff7279"><circle r="14" opacity=".2"/><circle r="5"/></g>
+</g>
+<g id="forest"></g>
+</svg><div class="shade"></div></div>
+<main>
+<header><div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="16" cy="16" r="13"/><path d="M3 16H29M5 21H27M9 26H23"/></svg>SIGNAL LAB</div>
+<button class="icon" id="settings" aria-label="App settings" title="App settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7H7M13 7H21M3 17H12M18 17H21"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+<section class="hero">
+<h1>Movie night.</h1>
+<p>Head to Plex or request something new.</p>
+<div class="actions">
+<a class="action primary" href="https://app.plex.tv/desktop/"><svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M2 1L16 9 2 17Z"/></svg>Watch Plex</a>
+<a class="action" href="https://pr.joshasmith.stream/"><svg width="18" height="18" stroke="currentColor" stroke-width="2"><path d="M9 2V16M2 9H16"/></svg>Request title</a>
+</div></section>
+<nav aria-label="Apps"></nav>
+</main>
+<dialog aria-labelledby="heading">
+<form>
+<div class="row"><h2 id="heading">App shortcuts</h2><button type="button" class="icon" aria-label="Close" id="close">✕</button></div>
+<p>Enter app URLs to save them in this browser. Clear a field to restore its default.</p>
+<div id="fields"></div>
+<button class="action primary">Save shortcuts</button>
+</form></dialog>
+<script>
+// Set public default URLs here. Keep private credentials out of this file.
+const defaults = {Subtitles: "", Tautulli: "", Files: "", Server: ""};
+const icons = [
+  '<path fill="#64e5dc" d="M2 4H26V22H14L8 27V22H2Z"/><path stroke="#211a32" stroke-width="2" d="M7 11H21M7 15H17"/>',
+  '<path fill="#fa8cba" d="M2 25V13H8V25M11 25V3H17V25M20 25V8H26V25"/>',
+  '<path fill="#79acff" d="M1 5H12L15 9H27V24H1Z"/>',
+  '<path d="M2 8L14 1 26 8V21L14 27 2 21Z" fill="none" stroke="#97f29a" stroke-width="2"/><circle cx="14" cy="14" r="4" fill="#97f29a"/>'
+];
+const select = q => document.querySelector(q);
+const dialog = select("dialog");
+const names = Object.keys(defaults);
+const key = "signal-lab.shortcuts";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+function valid(url) {
+  try { return ["http:", "https:"].includes(new URL(url).protocol); }
+  catch { return false; }
+}
+const inputs = names.map(name => {
+  const label = document.createElement("label");
+  label.textContent = name;
+  const field = document.createElement("input");
+  field.type = "url";
+  field.placeholder = defaults[name] || "https://";
+  field.oninput = () => field.setCustomValidity("");
+  label.append(field);
+  select("#fields").append(label);
+  return field;
+});
+function edit(index = 0) {
+  inputs.forEach((field,i) => {
+    field.value = saved[names[i]] || "";
+    field.setCustomValidity("");
+  });
+  dialog.showModal();
+  inputs[index].focus();
+}
+function renderApps() {
+  select("nav").replaceChildren(...names.map((name,i) => {
+    const url = saved[name] || defaults[name];
+    const ready = valid(url);
+    const tile = document.createElement(ready ? "a" : "button");
+    if (ready) tile.href = url;
+    else {
+      tile.title = "Set up " + name;
+      tile.setAttribute("aria-label", tile.title);
+      tile.onclick = () => edit(i);
+    }
+    tile.className = "tile";
+    tile.innerHTML = '<svg aria-hidden="true" width="27" height="27" viewBox="0 0 28 28">' + icons[i] + '</svg>' + name +
+      '<svg aria-hidden="true" width="18" height="18" stroke="currentColor" stroke-width="1.6" fill="none"><path d="' +
+      (ready ? 'M3 15L15 3M4 3H15V14' : 'M2 9H16M9 2V16') + '"/></svg>';
+    return tile;
+  }));
+}
+select("#settings").onclick = () => edit();
+select("#close").onclick = () => dialog.close();
+select("form").onsubmit = event => {
+  event.preventDefault();
+  const next = {};
+  for (const [i,field] of inputs.entries()) {
+    if (field.value && !valid(field.value)) {
+      field.setCustomValidity("Use a full https:// or http:// link.");
+      field.reportValidity();
+      return;
+    }
+    next[names[i]] = field.value;
+  }
+  saved = next;
+  try { localStorage.setItem(key, JSON.stringify(saved)); }
+  catch { alert("Browser storage is unavailable. Changes will last until you reload."); }
+  renderApps();
+  dialog.close();
+};
+renderApps();
+
+// Seeded landscape keeps the ridgelines in place on every visit.
+let seed = 97;
+function random() {
+  seed = seed * 16807 % 2147483647;
+  return seed / 2147483647;
+}
+for (let i=0; i<240; i++) {
+  const star = document.createElement("i");
+  star.className = "star";
+  const size = .6 + random() * 1.8;
+  star.style.cssText = 'left:'+random()*100+'%;top:'+random()*100+'%;width:'+size+'px;height:'+size+'px;opacity:'+random();
+  select(".stars").append(star);
+}
+const ridges = [
+  [400,420,355,387,435,379,422,465,429,366,398],
+  [455,432,416,463,401,481,465,513,478,450,412],
+  [492,471,508,501,475,498,547,534,492,523,472],
+  [550,520,569,533,563,600,562,574,541,523,491],
+  [579,625,594,570,613,636,608,625,581,557,519],
+  [676,650,684,629,664,699,665,645,630,603,577]
+];
+const colors = ["#ae699e","#86539c","#603b83","#39255f","#1e173d","#100d22"];
+ridges.forEach((points,i) => {
+  let path = "M0 900", trees = "";
+  for (let x=0; x<=1440; x+=4) {
+    const j = Math.min(9, Math.floor(x/144));
+    const y = Math.round(points[j]+(points[j+1]-points[j])*(x/144-j)+
+      6*Math.sin(x/37+i)+3*Math.cos(x/13)+random()*5);
+    path += "L"+x+" "+y;
+    if (i>=4) {
+      const scale = (.13+random()*.46)*(i===4 ? .45 : 1);
+      trees += '<use href="#pine" transform="translate('+x+' '+(y-51*scale)+') scale('+scale+')"/>';
+    }
+  }
+  select(i<4 ? "#hills" : "#forest").insertAdjacentHTML("beforeend",
+    '<g fill="'+colors[i]+'"><path d="'+path+'L1440 900Z"/>'+trees+'</g>');
+});
+</script>
+</body>
+</html>
