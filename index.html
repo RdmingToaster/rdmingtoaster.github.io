@@ -36,6 +36,16 @@ li{counter-increment:step}
 li:before{content:counter(step,decimal-leading-zero);font-size:26px;font-weight:700;color:#ffbd4d;display:block;margin-bottom:12px}
 .guide li p{margin-top:7px;font-size:16px}
 .request{border-top:1px solid #453454;padding-top:23px}
+.phone-guide{border-top:1px solid #453454;padding-top:56px}
+.phone-art{width:100%;max-width:200px;margin:auto}
+.phone-guide ol{display:block;margin:26px 0}
+.phone-guide li{position:relative;padding-left:54px;margin:24px 0}
+.phone-guide li:before{position:absolute;left:0;top:-4px}
+.address{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.address code{font-size:15px;overflow-wrap:anywhere;user-select:all;color:#fff}
+.address button{font-family:inherit;font-size:15px;font-weight:600;background:#ffbd4d;color:#21132b;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
+.address button:hover{background:#ffce76}
+@media(max-width:900px){.phone-art{display:none}}
 header,.brand,.actions,.action{display:flex;align-items:center}
 .brand{font-weight:750;font-size:15px;letter-spacing:.22em;gap:12px}
 svg{display:block}
@@ -139,9 +149,50 @@ p{font-size:16px;margin:12px 0 24px}
 <p class="request">Can’t find what you want to watch? <a href="https://pr.joshasmith.stream/">Request a movie or show</a> and I’ll see if I can add it.</p>
 </div>
 </section>
+<section class="guide phone-guide" id="phone" aria-labelledby="phone-title">
+<svg class="phone-art" viewBox="0 0 200 290" aria-hidden="true">
+<g transform="rotate(9 100 145)">
+<rect x="28" y="12" width="144" height="266" rx="26" fill="#261c42" stroke="#ffca85" stroke-width="6"/>
+<path d="M83 29H117M80 261H120" stroke="#ffca85" stroke-width="5" stroke-linecap="round"/>
+<rect x="41" y="48" width="118" height="135" rx="10" fill="#6944a3"/>
+<circle cx="101" cy="105" r="34" fill="#ffd188"/>
+<path d="M41 122L73 99 108 140 144 112 159 120V175H41" fill="#a772bf"/>
+<path d="M41 131L100 160 159 126V173Q159 183 149 183H51Q41 183 41 173Z" fill="#433169"/>
+<circle cx="100" cy="214" r="21" fill="#ffbd4d"/>
+<path d="M90 214H110M100 204V224" stroke="#261c42" stroke-width="4" stroke-linecap="round"/>
+</g></svg>
+<div>
+<h2 id="phone-title">Request movies from your phone</h2>
+<ol>
+<li><h3>Install Pocket for Seerr</h3>
+<p>On your iPhone, <a href="https://apps.apple.com/us/app/pocket-for-seerr/id6746105104">open Pocket for Seerr in the App Store</a>. Tap <strong>Get</strong>, confirm the download, then open the app.</p></li>
+<li><h3>Connect to my server</h3>
+<p>Copy this address and paste it into Pocket’s server URL field. Sign in with the same Plex account you use for my library.</p>
+<div class="address"><code id="server">https://pr.joshasmith.stream</code>
+<button type="button" id="copy" aria-live="polite">Copy address</button></div></li>
+<li><h3>Pick a movie</h3>
+<p>Search for the title, open the movie, and tap <strong>Request</strong>. Confirm your selection, then check back in Pocket for updates.</p></li>
+</ol>
+<p class="request">On Android or prefer the web? <a href="https://pr.joshasmith.stream/">Open the request site</a> in your browser and sign in with Plex.</p>
+</div>
+</section>
 </main>
 <script>
 const select = q => document.querySelector(q);
+const copyButton = select("#copy");
+let resetCopy;
+copyButton.onclick = async () => {
+  clearTimeout(resetCopy);
+  const server = select("#server");
+  try {
+    await navigator.clipboard.writeText(server.textContent);
+    copyButton.textContent = "Copied!";
+  } catch {
+    window.getSelection().selectAllChildren(server);
+    copyButton.textContent = "Select and copy manually";
+  }
+  resetCopy = setTimeout(() => { copyButton.textContent = "Copy address"; }, 3500);
+};
 // Seeded landscape keeps the ridgelines in place on every visit.
 let seed = 97;
 function random() {
