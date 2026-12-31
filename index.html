@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#110e23">
 <title>Joshua’s Plex Library · Movie Night</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23442781%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ef87ad%22%2F%3E%3C%2FlinearGradient%3E%3CclipPath%20id%3D%22frame%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23frame)%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2229%22%20r%3D%2219%22%20fill%3D%22%23ffcf73%22%2F%3E%3Cpath%20d%3D%22M0%2039L15%2025%2036%2044%2053%2030%2064%2039V64H0%22%20fill%3D%22%23603683%22%2F%3E%3Cpath%20d%3D%22M0%2035L27%2051%2064%2034V64H0%22%20fill%3D%22%2317112e%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;font:16px "Segoe UI",Arial,sans-serif;background:#100d20;color:white}
@@ -20,8 +21,20 @@ body,h1,p{margin:0}
 @keyframes twinkle{from{opacity:.42}to{opacity:1}}
 .wrap,.guide{width:min(88%,1200px);margin:auto}
 .wrap{min-height:clamp(490px,72svh,830px);display:flex;flex-direction:column;padding:clamp(24px,5vh,58px) 0}
-header{justify-content:flex-end}
-.jump{font-weight:600;font-size:15px;padding:10px 0}
+header{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.jump,.health summary{font-weight:600;font-size:14px;padding:10px 14px;background:#16112cdb;border:1px solid #ffffff30;border-radius:22px}
+.health{position:relative;z-index:1}
+.health summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none}
+.health summary::-webkit-details-marker{display:none}
+.health summary:after{content:"⌄";line-height:1;transform:translateY(-2px)}
+.health[open] summary:after{transform:rotate(180deg)}
+.dot{width:9px;height:9px;display:inline-block;border-radius:50%;background:#aaa4bd}
+[data-state="ok"] .dot{background:#74edb2;box-shadow:0 0 9px #74edb277}
+[data-state="unknown"] .dot{background:#ffbd4d}
+.panel{position:absolute;top:calc(100% + 9px);width:min(310px,89vw);padding:18px;background:#1b1631;border:1px solid #56486e;border-radius:16px;box-shadow:0 12px 32px #100d2066}
+.service{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:10px}
+.panel small{color:#d3cce1;display:block;line-height:1.5}
+.panel button{margin-top:14px;border:0;border-radius:8px;padding:10px 14px;background:#ffbd4d;color:#21132b;font-weight:700;cursor:pointer}
 .jump:hover{color:#ffbd4d}
 .guide{padding:36px 0 80px;display:grid;grid-template-columns:1fr 3fr;gap:6%}
 .ticket{width:100%;max-width:245px;margin:8px auto}
@@ -106,6 +119,14 @@ p{font-size:16px;margin:12px 0 24px}
 </svg><div class="shade"></div></div>
 <div class="wrap">
 <header>
+<details class="health">
+<summary><span class="dot"></span><span id="health-label">Server status</span></summary>
+<div class="panel">
+<div class="service"><strong>Seerr</strong><span id="seerr-status">Checking…</span></div>
+<small id="health-note">Checks whether this browser can reach the request site. It doesn’t test individual requests.</small>
+<button type="button" id="recheck">Check again</button>
+</div>
+</details>
 <a class="jump" href="#join">How to join ↓</a></header>
 <section class="hero">
 <h1>Movie night.</h1>
@@ -177,6 +198,48 @@ p{font-size:16px;margin:12px 0 24px}
 </main>
 <script>
 const select = q => document.querySelector(q);
+// A decoded image confirms that the request site served an asset across origins.
+function checkSeerr() {
+  return new Promise(resolve => {
+    const image = new Image();
+    const timer = setTimeout(() => finish(false), 7000);
+    function finish(ok) {
+      clearTimeout(timer);
+      image.onload = image.onerror = null;
+      resolve(ok);
+    }
+    image.onload = () => finish(image.naturalWidth === 16);
+    image.onerror = () => finish(false);
+    image.referrerPolicy = "no-referrer";
+    image.src = select("#server").textContent + "/favicon-16x16.png?check=" + Date.now();
+  });
+}
+const health = select(".health");
+const recheck = select("#recheck");
+async function refreshStatus() {
+  if (recheck.disabled || document.hidden) return;
+  recheck.disabled = true;
+  recheck.textContent = "Checking…";
+  const ok = await checkSeerr();
+  health.dataset.state = ok ? "ok" : "unknown";
+  select("#health-label").textContent = ok ? "Seerr reachable" : "Seerr unverified";
+  select("#seerr-status").textContent = ok ? "Reachable" : "Unverified";
+  recheck.textContent = "Check again";
+  recheck.disabled = false;
+}
+refreshStatus();
+setInterval(refreshStatus, 120000);
+document.addEventListener("visibilitychange", refreshStatus);
+document.addEventListener("click", event => {
+  if (!health.contains(event.target)) health.open = false;
+});
+health.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    health.open = false;
+    health.querySelector("summary").focus();
+  }
+});
+recheck.onclick = refreshStatus;
 const copyButton = select("#copy");
 let resetCopy;
 copyButton.onclick = async () => {
