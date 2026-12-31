@@ -13,8 +13,18 @@ body,h1,p{margin:0}
 .opening{position:relative;isolation:isolate}
 .scene{position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(#171236,#483184 24%,#9e5bca 43%,#fc998b 62%,#100d20 80%)}
 .scene svg,.shade,.stars{position:absolute;width:100%;height:100%;inset:0}
-.stars{height:52%;animation:twinkle 8s ease-in-out alternate infinite}
+.stars{height:52%;width:106%;animation:drift 95s ease-in-out infinite alternate}
 .star{position:absolute;border-radius:50%;background:#fff6ed}
+.star.bright{box-shadow:0 0 5px #d6ccff;animation:glimmer var(--period) ease-in-out var(--delay) infinite alternate}
+@keyframes glimmer{from{opacity:.18;transform:scale(.75)}to{opacity:1;transform:scale(1.25)}}
+@keyframes drift{to{transform:translateX(-5%)}}
+.meteor{position:absolute;left:var(--x);top:var(--y);width:clamp(60px,9vw,160px);height:2px;opacity:0;border-radius:100%;background:linear-gradient(90deg,#fff9de,#e4caff90 24%,transparent);filter:drop-shadow(0 0 4px #eaccff);transform-origin:left center;animation:shoot 29s linear var(--start) infinite}
+@keyframes shoot{
+  0%{opacity:0;transform:rotate(var(--angle)) translateX(0) scaleX(.1)}
+  1%{opacity:.95}
+  2.5%{opacity:.8;transform:rotate(var(--angle)) translateX(-16vw) scaleX(1)}
+  4.5%,100%{opacity:0;transform:rotate(var(--angle)) translateX(-28vw) scaleX(.15)}
+}
 .sun{position:absolute;top:39%;left:69%;width:min(22vw,38vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#fff0bd,#ffbe80);box-shadow:0 0 100px #ff997d80}
 .shade{background:linear-gradient(90deg,#0c091fd9,transparent 67%),linear-gradient(transparent 68%,#100d20 96%)}
 .beacon{animation:twinkle 1.8s ease-in-out alternate infinite}
@@ -40,6 +50,16 @@ header{justify-content:space-between;gap:8px;flex-wrap:wrap}
 .panel small{color:#d3cce1;display:block;line-height:1.5}
 .panel button{margin-top:14px;border:0;border-radius:8px;padding:10px 14px;background:#ffbd4d;color:#21132b;font-weight:700;cursor:pointer}
 .jump:hover{color:#ffbd4d}
+nav{display:flex;gap:8px}
+.faq{border-top:1px solid #453454}
+.faq details{border-bottom:1px solid #453454}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;cursor:pointer;font-size:clamp(17px,1.6vw,21px);font-weight:600;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:24px;color:#ffbd4d}
+.faq details[open] summary:after{content:"−"}
+.faq summary:hover,.faq details[open] summary{color:#ffd184}
+.guide.faq p{margin:0 0 24px}
+.faq h2{margin-top:12px}
 .guide{padding:36px 0 80px;display:grid;grid-template-columns:1fr 3fr;gap:6%}
 .ticket{width:100%;max-width:245px;margin:8px auto}
 h2,h3{margin:0;letter-spacing:-.035em}
@@ -90,12 +110,15 @@ ol{clear:both;gap:20px}
 ol{display:block;margin:28px 0}
 li{position:relative;padding-left:48px;margin:24px 0}
 li:before{position:absolute;left:0;top:-3px;font-size:23px}
-.jump{font-size:14px}
+.jump,.health summary{font-size:13px;padding:10px}
+@media(max-width:360px){.jump,.health summary{font-size:12px;padding:10px 7px}nav{gap:4px}}
 .hero{padding:clamp(165px,30svh,300px) 0 46px}
 h1{font-size:12.8vw}
 p{font-size:16px;margin:12px 0 24px}
 .scene{background:linear-gradient(#201942,#8753c8 22%,#ff9983 39%,#100d20 57%)}
 .scene svg{height:65%;width:155%;left:-50%}
+.meteor{top:calc(12% + var(--y))}
+.meteor:first-of-type{left:42%}
 .sun{top:22%;width:31vw;left:58%}
 .shade{background:linear-gradient(transparent 26%,#100d2077 36%,#100d20 63%)}
 .actions{gap:9px}
@@ -108,7 +131,11 @@ p{font-size:16px;margin:12px 0 24px}
 <main>
 <div class="opening">
 <div class="scene" aria-hidden="true">
-<div class="stars"></div><div class="sun"></div>
+<div class="stars"></div>
+<i class="meteor" style="--x:59%;--y:4%;--angle:-19deg;--start:2s"></i>
+<i class="meteor" style="--x:97%;--y:9%;--angle:-24deg;--start:11s"></i>
+<i class="meteor" style="--x:39%;--y:10%;--angle:-14deg;--start:23s"></i>
+<div class="sun"></div>
 <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
 <defs>
 <path id="pine" d="M0 0L-6 18 -3 17 -10 30 -5 28 -14 43 -9 41 -18 57 -2 53 -2 64 2 64 2 53 18 57 9 41 14 43 5 28 10 30 3 17 6 18Z"/>
@@ -132,7 +159,7 @@ p{font-size:16px;margin:12px 0 24px}
 <button type="button" id="recheck">Check again</button>
 </div>
 </details>
-<a class="jump" href="#join">How to join ↓</a></header>
+<nav aria-label="Page sections"><a class="jump" href="#join">How to join ↓</a><a class="jump" href="#faq">FAQ</a></nav></header>
 <section class="hero">
 <h1>Movie night.</h1>
 <p>Watch from my Plex library or request a title.</p>
@@ -198,6 +225,31 @@ p{font-size:16px;margin:12px 0 24px}
 <p>Search for the title, open the movie, and tap <strong>Request</strong>. Confirm your selection, then check back in Pocket for updates.</p></li>
 </ol>
 <p class="request">On Android or prefer the web? <a href="https://pr.joshasmith.stream/">Open the request site</a> in your browser and sign in with Plex.</p>
+</div>
+</section>
+<section class="guide faq" id="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">FAQ</h2>
+<div>
+<details>
+<summary>I accepted the invite. Where’s the library?</summary>
+<p>Open <a href="https://app.plex.tv/desktop/">Plex</a> with the account that received my invite. Look under <strong>More</strong> in the sidebar for my server. Pin the libraries you use most so they’re easy to find next time.</p>
+</details>
+<details>
+<summary>Can I request a movie without installing an app?</summary>
+<p>Yes. <a href="https://pr.joshasmith.stream/">Open the request site</a> in your browser, sign in with Plex, and search for the title. If you’d rather use an iPhone app, follow the <a href="#phone">Pocket for Seerr setup guide</a>.</p>
+</details>
+<details>
+<summary>When will my request be ready?</summary>
+<p>It depends on the title. Check your requests in <a href="https://pr.joshasmith.stream/">Seerr</a> or Pocket. An approved request can still take time to reach the library. Once it’s marked available, look for it in Plex.</p>
+</details>
+<details>
+<summary>What can I try if a movie keeps buffering?</summary>
+<p>Try a lower video quality in the playback settings. If that doesn’t help, message me with the title, the device you’re watching on, and where playback stopped.</p>
+</details>
+<details>
+<summary>What does the status light mean?</summary>
+<p>Green means Plex and Seerr both responded. Red means at least one service is offline. Amber means a check couldn’t be verified. Open the status menu at the top of the page to see each service and run another check.</p>
+</details>
 </div>
 </section>
 </main>
@@ -298,6 +350,11 @@ for (let i=0; i<240; i++) {
   star.className = "star";
   const size = .6 + random() * 1.8;
   star.style.cssText = 'left:'+random()*100+'%;top:'+random()*100+'%;width:'+size+'px;height:'+size+'px;opacity:'+random();
+  if (size > 1.85) {
+    star.classList.add("bright");
+    star.style.setProperty("--period", (2 + i % 7 * .55) + "s");
+    star.style.setProperty("--delay", (-i * .37) + "s");
+  }
   select(".stars").append(star);
 }
 const ridges = [
