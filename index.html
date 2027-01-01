@@ -615,19 +615,35 @@ const skyColors={
  Sunset:['#251230','#ba404f','#ff9349','#ffcf78','.23','200deg','.4','73%','35%','16vw','ec8456 ffe5b1 a04149 612541 c65d47 321e38 150f20'],
  Midnight:['#030c25','#163680','#477ae0','#e2ffff','.88','30deg','1','82%','23%','7vw','6398dd d8f8ff 264a90 173368 3f69b2 0b1d41 060e20']
 };
-const accents={Spring:'#ffbedf',Summer:'#ffe076',Autumn:'#ffad60',Winter:'#9ff3ff',Holiday:'#ffcc69'};
+const accents={Spring:'#ffbedf',Summer:'#ffe076',Autumn:'#ffad60',Winter:'#9ff3ff',Christmas:'#ffcc69'};
 let weather,season,sky,lastScene=0;
+const themes={
+ 'New Year’s':['#ffe299','#06112d','#302779','#5574cb','#fff0bd','55deg'],
+ 'Valentine’s Day':['#ffb1d5','#250d38','#89265e','#ff919d','#ffdadc','146deg'],
+ 'St. Patrick’s Day':['#a1ffc6','#031c28','#00664b','#73d599','#fff6be','-35deg'],
+ 'Fourth of July':['#ffb0a8','#031330','#142971','#bf4559','#fffcde','80deg'],
+ Halloween:['#ffae58','#130929','#4d1d66','#ff762f','#ffb34c','186deg'],
+ Thanksgiving:['#ffd48c','#231127','#8e392c','#ffc169','#ffdf90','190deg']
+};
 function applyScene(data){
- const good=data&&Object.hasOwn(skyColors,data.sky)&&Object.hasOwn(accents,data.season)&&
-   ['Clear','Cloudy','Fog','Rain','Thunderstorm','Snow','Blizzard'].includes(data.weather);
+ const good=data&&Object.hasOwn(skyColors,data.sky)&&(Object.hasOwn(accents,data.season)||Object.hasOwn(themes,data.season))&&
+   ['Clear','Cloudy','Fog','Rain','Thunderstorm','Blizzard'].includes(data.weather);
  if(good){
    lastScene=Date.now();
    ({sky,weather,season}=data);
  }else{
-   const et=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).map(p=>[p.type,Number(p.value)]));
+   const et=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',hour:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).map(p=>[p.type,Number(p.value)]));
    const m=et.month,h=et.hour;
    sky=h<5?'Midnight':h<8?'Sunrise':h<17?'Daylight':h<20?'Sunset':'Midnight';
-   season=(m===12&&et.day>=15)||(m===1&&et.day<=2)?'Holiday':m<3||m===12?'Winter':m<6?'Spring':m<9?'Summer':'Autumn';
+   const d=et.day;
+   season=m<3||m===12?'Winter':m<6?'Spring':m<9?'Summer':'Autumn';
+   if(m===12&&d>=15)season='Christmas';
+   if((m===12&&d===31)||(m===1&&d<=2))season='New Year’s';
+   if(m===2&&d===14)season='Valentine’s Day';
+   if(m===3&&d===17)season='St. Patrick’s Day';
+   if(m===7&&d===4)season='Fourth of July';
+   if(m===10&&d===31)season='Halloween';
+   if(m===11&&d>=22&&d<=28&&new Date(Date.UTC(et.year,m-1,d)).getUTCDay()===4)season='Thanksgiving';
    weather='Clear';
  }
  const temp=good&&Number.isFinite(data.temperature)?data.temperature+'°F':'';
@@ -636,17 +652,65 @@ function applyScene(data){
  paintTheme();
 }
 const scene=select('.scene'),air=select('#air'),ctx=air.getContext('2d');
+const icons={
+ 'Valentine’s Day':new Path2D('M0 9 C-22 -6 -6 -15 0 -6 C6 -15 22 -6 0 9Z'),
+ 'St. Patrick’s Day':new Path2D('M-1 1 C-17 12 -16 -3 -10 -2 C-13 -9 -4 -10 -2 -4 C-11 -16 0 -17 0 -12 C5 -18 11 -11 3 -4 C10 -12 15 -5 11 -2 C18 0 11 10 1 1 Q1 8 6 11 L3 13 Q0 9 -1 1Z'),
+ Halloween:new Path2D('M0 1 L-2 -3 L-3 0 Q-11 -8 -19 -4 Q-12 -3 -12 3 Q-7 0 -6 6 Q-3 4 0 9 Q3 4 6 6 Q7 0 12 3 Q12 -3 19 -4 Q11 -8 3 0 L2 -3Z'),
+ Thanksgiving:new Path2D('M0 -15 L4 -6 L8 -9 L7 -2 L14 -4 L11 2 L14 3 L3 8 L1 7 L1 14 L-1 14 L-1 7 L-10 8 L-8 5 L-15 0 L-11 -1 L-13 -6 L-5 -2 L-7 -11 L-3 -7Z')
+};
+function festivities(){
+ if(!w||!themes[season])return;
+ const small=w<=670,unit=Math.min(w/950,h/650,1.45);
+ ctx.save();
+ if(icons[season]){
+  const bat=season==='Halloween',leaf=season==='Thanksgiving';
+  const colors=bat?['#160d28']:leaf?['#ffb632','#f36026','#f89e35']:season==='Valentine’s Day'?['#ff6998','#ffc2e6','#ff487e']:['#4de999','#baff75','#ffe595'];
+  for(let i=0;i<(bat?13:28);i++){
+   const [u,v,a,b]=specks[110+i],z=(.55+a)*Math.max(.62,unit);
+   const x=bat?((u+t*.043)%1)*1.15-.075:u+.038*Math.sin(t*.62+i);
+   const y=bat?.19+v*.17+.038*Math.sin(t*1.4+i):((v+t*(leaf?.06:-.045)+1000)%1);
+   ctx.save();ctx.translate(x*w,y*h);ctx.rotate(bat?.17*Math.sin(i+t*2):leaf?i+t:.4*Math.sin(t+i));
+   ctx.scale(z,z*(bat?.68+.42*Math.sin(i+t*7):1));
+   ctx.globalAlpha=(x<.51&&y>.23||small&&y>.32?.16:.92)*Math.min(1,Math.max(0,(.82-y)*6));
+   ctx.fillStyle=colors[i%colors.length];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=bat?0:7;
+   ctx.fill(icons[season]);ctx.restore();
+  }
+ }else{
+  const colors=season==='New Year’s'?['#ffe398','#ffbb65','#c7f9ff']:['#ff5259','#ffffff','#57baff'];
+  for(let k=0;k<5;k++){
+   const phase=(.42+k*.61+t*.42)%1;
+   const x=w*[.66,.9,.49,.76,.19][k],y=h*[.24,.32,.14,.33,.17][k]*(small?.72:1);
+   const radius=(85+k%3*28)*unit;
+   ctx.strokeStyle=colors[k%3];ctx.lineCap='round';
+   ctx.globalAlpha=Math.min(1,(1-phase)*1.9);
+   for(let i=0;i<68;i++){
+    const angle=i*2.4,dist=radius*(.53+.47*specks[i][0]),dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
+    const r=1-(1-phase)**3;
+    ctx.beginPath();ctx.lineWidth=Math.max(1,unit*1.9);
+    ctx.moveTo(x+dx*r,y+dy*r+phase**2*radius*.45);
+    ctx.lineTo(x+dx*(r-.16*(1-phase)),y+dy*(r-.16*(1-phase))+phase**2*radius*.45-3*phase);
+    ctx.stroke();
+   }
+  }
+ }
+ ctx.restore();
+}
 function paintTheme(){
  scene.classList.toggle('stormy',weather==='Thunderstorm');
  scene.classList.toggle('overcast',['Cloudy','Thunderstorm','Rain'].includes(weather));
- scene.classList.toggle('festive',season==='Holiday');
- const palette=season==='Holiday'&&sky==='Midnight'?
+ scene.classList.toggle('festive',season==='Christmas');
+ let palette=season==='Christmas'&&sky==='Midnight'?
  ['#06192e','#045650','#66bcae','#fff0bf','.96','0deg','1','82%','23%','7vw','66a8b8 efffff 2d748e 144962 69a5b1 0a2e44 061729']:skyColors[sky];
+ const theme=themes[season];
+ if(theme&&sky==='Midnight'){
+   palette=[...palette];palette.splice(0,4,...theme.slice(1,5));palette[5]=theme[5];palette[4]='.46';
+   if(season==='Halloween')palette[9]='13vw';
+ }
  ['top','middle','edge','orb','aura','hue','light','x','y','size'].forEach((k,i)=>scene.style.setProperty('--'+k,palette[i]));
  palette[10].split(' ').forEach((c,i)=>scene.style.setProperty('--m'+i,'#'+c));
- scene.style.setProperty('--fog',({Fog:1,Blizzard:.74,Rain:.35,Snow:.18,Cloudy:.25,Thunderstorm:.45})[weather]||0);
+ scene.style.setProperty('--fog',({Fog:1,Blizzard:.74,Rain:.35,Cloudy:.25,Thunderstorm:.45})[weather]||0);
  scene.style.setProperty('--cloud',weather==='Clear'?'.12':'.57');
- document.documentElement.style.setProperty('--accent',accents[season]);
+ document.documentElement.style.setProperty('--accent',theme?.[0]||accents[season]);
  draw();
 }
 
@@ -662,7 +726,7 @@ function sizeAir(){
 function draw(){
  ctx.clearRect(0,0,w,h);
  const storm=weather==='Blizzard',rain=weather==='Rain'||weather==='Thunderstorm';
- const count=Math.round((storm?Math.min(1550,Math.max(870,w*1.13)):rain?220:weather==='Snow'?180:0)*Math.min(1,w/850+.24));
+ const count=Math.round((storm?Math.min(1550,Math.max(870,w*1.13)):rain?220:0)*Math.min(1,w/850+.24));
  const drift=storm?230:rain?100:17;
  for(let i=0;i<count;i++){
    const [u,v,a,b]=specks[i],z=.35+a*.85;
@@ -678,11 +742,11 @@ function draw(){
      }else{
        ctx.ellipse(x,y,(i%13===0?4.7:2.4)*z,1.9*z,.65,0,Math.PI*2);ctx.fill();
      }
-   }else if(rain){
+   }else{
      ctx.lineWidth=1;ctx.moveTo(x,y);ctx.lineTo(x+2*z,y+15*z);ctx.stroke();
-   }else{ctx.arc(x,y,z*2,0,Math.PI*2);ctx.fill()}
+   }
  }
- if(season==='Holiday'||(!rain&&!storm)){
+ if(season==='Christmas'||(!rain&&!storm)){
   for(let i=0;i<34;i++){
    const [u,v,a,b]=specks[580+i];
    ctx.save();ctx.globalAlpha=.35+.35*b;
@@ -690,7 +754,7 @@ function draw(){
      ctx.fillStyle='#fff697';ctx.shadowColor='#ffd16a';ctx.shadowBlur=7;
      ctx.globalAlpha*=.5+.5*Math.sin(2*t+u*70);
      ctx.beginPath();ctx.arc(w*u+Math.cos(t/3+i)*13,h*(.63+v*.27)+Math.sin(t*.8+i)*14,1+a,0,7);ctx.fill();
-   }else if(season==='Holiday'){
+   }else if(season==='Christmas'){
      ctx.fillStyle=i%2?'#ffe397':'#8dffea';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;
      ctx.translate(u*w,v*h*.36);ctx.scale(.38+b*.4,.38+b*.4);ctx.globalAlpha*=.65+.35*Math.sin(i+t);
      ctx.fillRect(-.8,-6,1.6,12);ctx.fillRect(-5,-.8,10,1.6);
@@ -702,6 +766,7 @@ function draw(){
    ctx.restore();
   }
  }
+ festivities();
  // Solar panels and a pulsing navigation light.
  const pass=(t+4)%32;
  if(pass<14){
