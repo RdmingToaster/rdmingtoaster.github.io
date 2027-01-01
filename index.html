@@ -147,6 +147,11 @@ p{font-size:16px;margin:12px 0 24px}
   .guide.ready{transition:opacity .75s ease-out,translate .75s cubic-bezier(.2,.65,.3,1)}
   .guide.waiting:not(:focus-within):not(:target){opacity:.55;translate:0 10px}
 }
+.maintenance .scene{filter:saturate(.62)}
+.maintenance .health summary{border-color:#ffd28c;color:#ffd28c}
+.maintenance .notice{border-color:#ffbe54}
+.maintenance .notice button{display:none}
+.maintenance .dot{background:#ffbd4d;box-shadow:0 0 9px #ffbd4d77}
 </style>
 </head>
 <body>
@@ -317,21 +322,23 @@ function checkSeerr() {
   });
 }
 const notice = select(".notice");
-let dismissedId, expiry;
+let dismissedId, expiry, normalLabel="Server status";
 notice.querySelector("button").onclick = () => {
   dismissedId = notice.dataset.id;
   notice.hidden = true;
 };
 function showNotice(item) {
   clearTimeout(expiry);
+  document.body.classList.toggle("maintenance", !!item?.maintenance);
+  if(!item?.maintenance) select("#health-label").textContent = normalLabel;
   notice.hidden = !item || !item.id || item.id === dismissedId;
   if (notice.hidden) return;
   notice.dataset.id = item.id;
   notice.dataset.kind = item.kind;
-  notice.querySelector("strong").textContent = item.kind;
+  notice.querySelector("strong").textContent = item.maintenance ? "Maintenance in progress" : item.kind;
   notice.querySelector(".message").textContent = item.message;
   if (item.remainingMs > 0 && item.remainingMs < 2147483647)
-    expiry = setTimeout(() => { notice.hidden = true; }, item.remainingMs);
+    expiry = setTimeout(() => { showNotice(null); refreshStatus(); }, item.remainingMs);
 }
 const health = select(".health");
 const recheck = select("#recheck");
@@ -367,7 +374,8 @@ async function refreshStatus() {
   const down = [plex,seerr].includes("offline");
   const up = plex === "online" && seerr === "online";
   health.dataset.state = down ? "offline" : up ? "ok" : "unknown";
-  select("#health-label").textContent = up ? "All online" : down ? "Service offline" : "Server status";
+  normalLabel = up ? "All online" : down ? "Service offline" : "Server status";
+  select("#health-label").textContent = document.body.classList.contains("maintenance") ? "Maintenance" : normalLabel;
   select("#health-note").textContent = seerr === "reachable"
     ? "The request site responded. Server checks are unavailable."
     : [plex,seerr].includes("unknown") ? "One or more checks could not be verified."
